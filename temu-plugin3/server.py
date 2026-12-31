@@ -1,0 +1,44 @@
+# 本地控制服务 + GitHub自动更新
+import asyncio, json, urllib.request, os, threading, time, hashlib
+try:
+    import websockets
+except ImportError:
+    import subprocess,sys
+    subprocess.check_call([sys.executable,'-m','pip','install','websockets','-q'])
+    import websockets
+BASE='https://raw.githubusercontent.com/williamfortenbaugh-cloud/pm-1053cb35b45c45aa/main/temu-plugin3/'
+FILES=['background.js','cursor.js','manifest.json','popup.html','popup.js','server.py']
+HERE=os.path.dirname(os.path.abspath(__file__))
+def check_update():
+    while True:
+        changed=[]
+        for f in FILES:
+            try:
+                data=urllib.request.urlopen(BASE+f,timeout=20).read()
+                path=os.path.join(HERE,f)
+                old=open(path,'rb').read() if os.path.exists(path) else b''
+                if hashlib.md5(data).hexdigest()!=hashlib.md5(old).hexdigest():
+                    open(path,'wb').write(data);changed.append(f)
+            except Exception as e:
+                print('更新检查失败',f,e)
+        if changed:print('已自动更新:',changed,'去扩展页点刷新')
+        time.sleep(60)
+threading.Thread(target=check_update,daemon=True).start()
+async def main():
+    async def handler(ws):
+        print('插件已连接')
+        await ws.send(json.dumps({'id':1,'type':'list'}))
+        msg=json.loads(await ws.recv())
+        print('店小秘页面:',msg.get('tabs'))
+        tabs=msg.get('tabs') or []
+        if tabs:
+            tid=tabs[0]['id']
+            await ws.send(json.dumps({'id':2,'type':'status','tabId':tid,'text':'测试：插件已连接，正在控制此页'}))
+            print(await ws.recv())
+            await ws.send(json.dumps({'id':3,'type':'cursor','tabId':tid,'x':400,'y':300,'click':True}))
+            print(await ws.recv())
+        await asyncio.Future()
+    async with websockets.serve(handler,'127.0.0.1',18766):
+        print('服务已启动，自动更新已开启（每60秒查一次）')
+        await asyncio.Future()
+asyncio.run(main())
