@@ -24,6 +24,22 @@ def check_update():
         if changed:print('已自动更新:',changed,'去扩展页点刷新')
         time.sleep(10)
 threading.Thread(target=check_update,daemon=True).start()
+from http.server import BaseHTTPRequestHandler,HTTPServer
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        threading.Thread(target=lambda:[check_update_once()],daemon=True).start()
+        self.send_response(200);self.send_header('Access-Control-Allow-Origin','*');self.end_headers();self.wfile.write(b'ok')
+    def log_message(self,*a):pass
+def check_update_once():
+    for f in FILES:
+        try:
+            data=urllib.request.urlopen(BASE+f,timeout=20).read()
+            path=os.path.join(HERE,f)
+            old=open(path,'rb').read() if os.path.exists(path) else b''
+            if hashlib.md5(data).hexdigest()!=hashlib.md5(old).hexdigest():
+                open(path,'wb').write(data);print('已自动更新:',f)
+        except Exception as e:print('更新失败',f,e)
+threading.Thread(target=lambda:HTTPServer(('127.0.0.1',18767),H).serve_forever(),daemon=True).start()
 async def main():
     async def handler(ws):
         print('插件已连接')

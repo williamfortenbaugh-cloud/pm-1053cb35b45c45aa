@@ -1,3 +1,4 @@
+fetch('http://127.0.0.1:18767/update').catch(()=>{});
 let ws=null;const attached=new Set();
 function connect(){
  if(ws&&ws.readyState<=1)return;
