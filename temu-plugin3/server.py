@@ -37,7 +37,20 @@ async def main():
             print(await ws.recv())
             await ws.send(json.dumps({'id':3,'type':'cursor','tabId':tid,'x':400,'y':300,'click':True}))
             print(await ws.recv())
-        await asyncio.Future()
+        last_id=0
+        while True:
+            await asyncio.sleep(5)
+            try:
+                cmd=json.loads(urllib.request.urlopen(BASE+'command.json',timeout=15).read())
+                if cmd.get('id',0)>last_id and cmd.get('type')!='none':
+                    last_id=cmd['id']
+                    print('执行指令',cmd)
+                    if tabs and cmd.get('type') in ('status','cursor'):
+                        cmd['tabId']=tabs[0]['id']
+                    await ws.send(json.dumps(cmd))
+                    print('结果',await ws.recv())
+            except Exception as e:
+                print('指令检查失败',e)
     async with websockets.serve(handler,'127.0.0.1',18766):
         print('服务已启动，自动更新已开启（每60秒查一次）')
         await asyncio.Future()
