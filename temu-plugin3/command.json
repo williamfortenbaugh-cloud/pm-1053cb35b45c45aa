@@ -1,1 +1,1 @@
-{"id":1,"type":"status","text":"Muse指令测试：正在填产品标题"}
+{"id":2,"type":"cdp","method":"Runtime.evaluate","params":{"expression":"(()=>{const els=[...document.querySelectorAll('input')];const t=els.find(e=>e.closest('div')?.parentElement?.textContent?.includes('产品标题'));return document.title+' inputs='+els.length})()","returnByValue":true}}
