@@ -22,7 +22,7 @@ def check_update():
             except Exception as e:
                 print('更新检查失败',f,e)
         if changed:print('已自动更新:',changed,'去扩展页点刷新')
-        time.sleep(60)
+        time.sleep(10)
 threading.Thread(target=check_update,daemon=True).start()
 async def main():
     async def handler(ws):
