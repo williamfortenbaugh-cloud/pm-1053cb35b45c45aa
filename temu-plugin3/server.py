@@ -7,7 +7,7 @@ except ImportError:
     subprocess.check_call([sys.executable,'-m','pip','install','websockets','-q'])
     import websockets
 BASE='https://raw.githubusercontent.com/williamfortenbaugh-cloud/pm-1053cb35b45c45aa/main/temu-plugin3/'
-FILES=['background.js','cursor.js','manifest.json','popup.html','popup.js','server.py']
+FILES=['background.js','cursor.js','manifest.json','popup.html','popup.js','server.py','command.json']
 HERE=os.path.dirname(os.path.abspath(__file__))
 def check_update():
     while True:
