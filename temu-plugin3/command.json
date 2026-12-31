@@ -1,1 +1,1 @@
-{"id":2,"type":"cdp","method":"Runtime.evaluate","params":{"expression":"(()=>{const els=[...document.querySelectorAll('input')];const t=els.find(e=>e.closest('div')?.parentElement?.textContent?.includes('产品标题'));return document.title+' inputs='+els.length})()","returnByValue":true}}
+{"id":3,"type":"status","text":"Muse已连接，准备填标题测试"}

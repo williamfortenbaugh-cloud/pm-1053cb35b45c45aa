@@ -61,7 +61,7 @@ async def main():
                 if cmd.get('id',0)>last_id and cmd.get('type')!='none':
                     last_id=cmd['id']
                     print('执行指令',cmd)
-                    if tabs and cmd.get('type') in ('status','cursor'):
+                    if tabs:
                         cmd['tabId']=tabs[0]['id']
                     await ws.send(json.dumps(cmd))
                     print('结果',await ws.recv())
